@@ -1,0 +1,213 @@
+/* ────────────────────────────────────────────────────────────────────────
+   Responsive: tablet, mobile, iframe embed
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* Tablet */
+@media (max-width: 1200px) {
+  .app-grid {
+    grid-template-columns: 240px minmax(0, 1fr) 300px;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .sidebar,
+  .channels-panel {
+    max-height: calc(100vh - var(--header-h) - 24px);
+    top: calc(var(--header-h) + 12px);
+  }
+}
+
+/* Small tablet / large mobile — single column, category list becomes horizontal */
+@media (max-width: 960px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .sidebar,
+  .channels-panel {
+    max-height: none;
+    position: static;
+    padding: 10px;
+  }
+
+  .sidebar {
+    order: 2;
+  }
+
+  .player-section {
+    order: 1;
+  }
+
+  .channels-panel {
+    order: 3;
+  }
+
+  .category-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 6px;
+    margin: 0 -4px;
+    padding: 4px;
+    scroll-snap-type: x proximity;
+  }
+
+  .cat-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 8px 12px;
+    scroll-snap-align: start;
+  }
+
+  .cat-divider,
+  .cat-section-label {
+    display: none;
+  }
+
+  .channel-list {
+    max-height: 55vh;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  :root {
+    --header-h: 54px;
+  }
+
+  .header-inner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .search-wrap {
+    max-width: 160px;
+  }
+
+  .search-wrap input {
+    padding: 7px 10px 7px 30px;
+    font-size: 12px;
+  }
+
+  .search-wrap .search-icon {
+    left: 10px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .app-grid {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .player-card {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .player-info h2 {
+    font-size: 13px;
+  }
+
+  .player-info p {
+    font-size: 11px;
+  }
+
+  .channels-panel,
+  .sidebar {
+    padding: 8px;
+  }
+
+  .channel-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    max-height: 50vh;
+  }
+
+  .channel-card {
+    padding: 8px 6px;
+    gap: 4px;
+  }
+
+  .channel-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .channel-name {
+    font-size: 10px;
+  }
+
+  .channel-info-overlay {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .channel-info-overlay .channel-name-overlay {
+    font-size: 11px;
+  }
+
+  .channel-info-overlay .live-badge {
+    font-size: 9px;
+  }
+
+  .video-js .vjs-big-play-button {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    margin-top: -22px;
+    margin-left: -22px;
+  }
+
+  .video-js .vjs-big-play-button .vjs-icon-placeholder::before {
+    font-size: 22px;
+    line-height: 44px;
+  }
+
+  .video-js .vjs-control-bar {
+    height: 40px;
+  }
+
+  .video-js .vjs-control {
+    width: 40px;
+  }
+}
+
+/* Very small / iframe embed */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 13px;
+  }
+
+  .search-wrap {
+    max-width: 130px;
+  }
+
+  .error-card {
+    padding: 14px;
+  }
+
+  .error-card .error-desc {
+    font-size: 11px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

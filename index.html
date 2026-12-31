@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0c10">
+  <title>Live TV — Stream Portal</title>
+
+  <!-- Video.js CSS -->
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/player.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+  <!-- Site header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="live-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <div class="brand-title">Live TV</div>
+          <div class="brand-sub">Stream Portal</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+        <input
+          id="searchBar"
+          type="text"
+          placeholder="Search channels…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search channels"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main app grid -->
+  <main class="app-grid">
+
+    <!-- Sidebar: categories -->
+    <aside class="sidebar" aria-label="Categories">
+      <div class="sidebar-header">
+        <span>Categories</span>
+        <span id="categoryCount" class="badge">0</span>
+      </div>
+      <nav id="categoryList" class="category-list"></nav>
+    </aside>
+
+    <!-- Player -->
+    <section class="player-section" aria-label="Player">
+      <div class="player-card">
+        <div class="video-box">
+          <div class="video-wrapper">
+            <video
+              id="my-player"
+              class="video-js vjs-default-skin vjs-big-play-centered"
+              controls
+              preload="auto"
+              playsinline
+            ></video>
+          </div>
+
+          <!-- Minimal custom overlay (top-left: LIVE + channel name) -->
+          <div id="playerOverlay" class="player-overlay hidden">
+            <div class="channel-info-overlay">
+              <span class="live-badge">LIVE</span>
+              <span id="channelNameOverlay" class="channel-name-overlay"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-info">
+          <h2 id="playingTitle">No channel selected</h2>
+          <p id="playingDesc">Select a channel from the list to start streaming.</p>
+        </div>
+      </div>
+
+      <!-- Error card (shown on playback failure) -->
+      <div id="errorCard" class="error-card hidden" role="alert">
+        <i data-lucide="alert-circle" class="error-icon" aria-hidden="true"></i>
+        <div id="errorTitle" class="error-title">Playback failed</div>
+        <div id="errorDesc" class="error-desc">The channel could not be loaded.</div>
+        <button id="errorRetry" class="btn btn-primary" type="button">Retry</button>
+      </div>
+    </section>
+
+    <!-- Channels panel -->
+    <aside class="channels-panel" aria-label="Channels">
+      <div class="channels-header">
+        <span>Channels</span>
+        <span id="channelCount" class="badge">0</span>
+      </div>
+      <div id="channelList" class="channel-list">
+        <div class="empty-state">
+          <i data-lucide="tv" class="empty-icon" aria-hidden="true"></i>
+          <div>Select a category to load channels</div>
+        </div>
+      </div>
+      <button id="loadMoreBtn" class="btn btn-secondary btn-block hidden" type="button">
+        Load more
+      </button>
+    </aside>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- External libraries -->
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/videojs-contrib-eme@5.0.1/dist/videojs-contrib-eme.min.js"></script>
+  <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- App -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

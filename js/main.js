@@ -1,73 +1,124 @@
-import {
-  COMPULSORY_CATEGORIES,
-  ADDITIONAL_CATEGORIES,
-  ALL_CATEGORIES,
-} from './config.js';
+import { ALL_CATEGORIES, DEFAULT_CATEGORY_ID } from './config.js';
 import { state } from './state.js';
+import { fetchPlaylist } from './api/playlist.js';
+import { initSidebar } from './ui/sidebar.js';
+import { initChannelList, showChannelListLoading, showChannelListEmpty, renderNextBatch } from './ui/channel-list.js';
+import { showToast } from './ui/toast.js';
+import { debounce, renderIcons } from './utils/helpers.js';
 
 // ─────────────────────────────────────────────────────────────────────────
-// Render the category list
+// Category loading
 // ─────────────────────────────────────────────────────────────────────────
 
-function createCatItem(cat) {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = 'cat-item';
-  el.dataset.categoryId = cat.id;
-  el.innerHTML =
-    `<i data-lucide="${cat.icon}" class="cat-icon" aria-hidden="true"></i>` +
-    `<span class="cat-label"></span>`;
-  el.querySelector('.cat-label').textContent = cat.label;
+async function loadCategory(cat) {
+  if (!cat || !cat.url) return;
+  if (state.currentCategory && state.currentCategory.id === cat.id) return;
 
-  el.addEventListener('click', () => {
-    // Phase B will wire up playlist loading here.
-    console.log('Category clicked:', cat.id);
-  });
+  state.currentCategory = cat;
+  state.emit('category:changed', cat);
 
-  return el;
+  // Reset search
+  const searchInput = document.getElementById('searchBar');
+  if (searchInput) searchInput.value = '';
+  state.searchQuery = '';
+
+  // Loading state
+  showChannelListLoading(`Loading ${cat.label}…`);
+
+  try {
+    const channels = await fetchPlaylist(cat.url);
+
+    state.channels = channels;
+    state.filteredChannels = channels;
+    state.displayedChannels = [];
+    state.currentChannel = null;
+    state.emit('channels:updated');
+
+    if (channels.length === 0) {
+      showChannelListEmpty('No channels in this category');
+    } else {
+      showToast(`Loaded ${channels.length} channels`, 'success', 2000);
+    }
+  } catch (err) {
+    console.error('Playlist load failed:', err);
+    state.channels = [];
+    state.filteredChannels = [];
+    state.displayedChannels = [];
+    showChannelListEmpty('Failed to load playlist');
+    showToast('Failed to load playlist', 'error');
+  }
 }
 
-function renderCategoryList() {
-  const container = document.getElementById('categoryList');
-  if (!container) return;
-  container.innerHTML = '';
+// ─────────────────────────────────────────────────────────────────────────
+// Search
+// ─────────────────────────────────────────────────────────────────────────
 
-  // Compulsory first
-  for (const cat of COMPULSORY_CATEGORIES) {
-    container.appendChild(createCatItem(cat));
+function applySearch(query) {
+  const q = (query || '').toLowerCase().trim();
+  if (!q) {
+    state.filteredChannels = state.channels;
+  } else {
+    state.filteredChannels = state.channels.filter(ch => {
+      if (ch.name && ch.name.toLowerCase().includes(q)) return true;
+      if (ch.group && ch.group.toLowerCase().includes(q)) return true;
+      return false;
+    });
   }
+  state.displayedChannels = [];
+  renderNextBatch();
+}
 
-  // Divider + section label
-  const divider = document.createElement('div');
-  divider.className = 'cat-divider';
-  container.appendChild(divider);
+// ─────────────────────────────────────────────────────────────────────────
+// Channel selection (Phase C will hook into channel:selected)
+// ─────────────────────────────────────────────────────────────────────────
 
-  const label = document.createElement('div');
-  label.className = 'cat-section-label';
-  label.textContent = 'More categories';
-  container.appendChild(label);
+function onChannelClick(ch) {
+  state.currentChannel = ch;
+  state.emit('channel:selected', ch);
 
-  // Additional
-  for (const cat of ADDITIONAL_CATEGORIES) {
-    container.appendChild(createCatItem(cat));
-  }
-
-  // Badge count
-  const badge = document.getElementById('categoryCount');
-  if (badge) badge.textContent = String(ALL_CATEGORIES.length);
+  // Update info panel
+  const titleEl = document.getElementById('playingTitle');
+  const descEl = document.getElementById('playingDesc');
+  if (titleEl) titleEl.textContent = ch.name;
+  if (descEl) descEl.textContent = ch.group || 'Live broadcast';
 }
 
 // ─────────────────────────────────────────────────────────────────────────
 // Init
 // ─────────────────────────────────────────────────────────────────────────
 
-document.addEventListener('DOMContentLoaded', () => {
-  renderCategoryList();
+function init() {
+  // Sidebar
+  initSidebar();
 
-  // Render Lucide icons (must run after any dynamic render)
-  if (window.lucide && typeof window.lucide.createIcons === 'function') {
-    window.lucide.createIcons();
+  // Channel list (event subscriptions)
+  initChannelList();
+
+  // Search
+  const searchInput = document.getElementById('searchBar');
+  if (searchInput) {
+    searchInput.addEventListener('input', debounce((e) => {
+      state.searchQuery = e.target.value;
+      applySearch(e.target.value);
+    }, 150));
   }
 
-  console.log('[Phase A] Shell loaded. Categories rendered:', ALL_CATEGORIES.length);
-});
+  // Category click → load playlist
+  state.on('category:clicked', loadCategory);
+
+  // Channel click
+  state.on('channel:click', onChannelClick);
+
+  // Render Lucide icons after initial DOM
+  renderIcons();
+
+  // Auto-load default category
+  const def = ALL_CATEGORIES.find(c => c.id === DEFAULT_CATEGORY_ID);
+  if (def) loadCategory(def);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

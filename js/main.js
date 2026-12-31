@@ -5,6 +5,8 @@ import { initSidebar } from './ui/sidebar.js';
 import { initChannelList, showChannelListLoading, showChannelListEmpty, renderNextBatch } from './ui/channel-list.js';
 import { showToast } from './ui/toast.js';
 import { debounce, renderIcons } from './utils/helpers.js';
+import { initPlayer, hideErrorUI } from './player/index.js';
+import { loadChannel } from './player/loader.js';
 
 // ─────────────────────────────────────────────────────────────────────────
 // Category loading
@@ -17,12 +19,10 @@ async function loadCategory(cat) {
   state.currentCategory = cat;
   state.emit('category:changed', cat);
 
-  // Reset search
   const searchInput = document.getElementById('searchBar');
   if (searchInput) searchInput.value = '';
   state.searchQuery = '';
 
-  // Loading state
   showChannelListLoading(`Loading ${cat.label}…`);
 
   try {
@@ -31,7 +31,6 @@ async function loadCategory(cat) {
     state.channels = channels;
     state.filteredChannels = channels;
     state.displayedChannels = [];
-    state.currentChannel = null;
     state.emit('channels:updated');
 
     if (channels.length === 0) {
@@ -69,18 +68,13 @@ function applySearch(query) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Channel selection (Phase C will hook into channel:selected)
+// Channel selection
 // ─────────────────────────────────────────────────────────────────────────
 
 function onChannelClick(ch) {
   state.currentChannel = ch;
   state.emit('channel:selected', ch);
-
-  // Update info panel
-  const titleEl = document.getElementById('playingTitle');
-  const descEl = document.getElementById('playingDesc');
-  if (titleEl) titleEl.textContent = ch.name;
-  if (descEl) descEl.textContent = ch.group || 'Live broadcast';
+  loadChannel(ch);
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -88,13 +82,13 @@ function onChannelClick(ch) {
 // ─────────────────────────────────────────────────────────────────────────
 
 function init() {
-  // Sidebar
   initSidebar();
-
-  // Channel list (event subscriptions)
   initChannelList();
 
-  // Search
+  // Player must be initialized before any loadChannel call
+  initPlayer();
+
+  // Search box
   const searchInput = document.getElementById('searchBar');
   if (searchInput) {
     searchInput.addEventListener('input', debounce((e) => {
@@ -103,13 +97,21 @@ function init() {
     }, 150));
   }
 
-  // Category click → load playlist
-  state.on('category:clicked', loadCategory);
+  // Retry button
+  const retryBtn = document.getElementById('errorRetry');
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      hideErrorUI();
+      if (state.currentChannel) {
+        loadChannel(state.currentChannel);
+      }
+    });
+  }
 
-  // Channel click
+  // Events
+  state.on('category:clicked', loadCategory);
   state.on('channel:click', onChannelClick);
 
-  // Render Lucide icons after initial DOM
   renderIcons();
 
   // Auto-load default category

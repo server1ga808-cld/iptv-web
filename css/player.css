@@ -1,0 +1,169 @@
+/* ────────────────────────────────────────────────────────────────────────
+   Player: 16:9 video box, minimal overlay, Video.js theme tweaks
+   ──────────────────────────────────────────────────────────────────────── */
+
+.video-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.video-wrapper {
+  position: absolute;
+  inset: 0;
+}
+
+.video-wrapper .video-js {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Minimal custom overlay (top-left: LIVE + channel name) */
+.player-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.player-overlay > * {
+  pointer-events: auto;
+}
+
+.channel-info-overlay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: var(--r-md);
+  padding: 6px 10px;
+  max-width: 70%;
+}
+
+.channel-info-overlay .live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--live);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.channel-info-overlay .live-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+.channel-info-overlay .channel-name-overlay {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Error card */
+.error-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+
+.error-card .error-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--danger);
+}
+
+.error-card .error-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.error-card .error-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+/* Video.js theme overrides */
+.video-js .vjs-big-play-button {
+  border: none;
+  background: var(--accent);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  line-height: 56px;
+  margin-top: -28px;
+  margin-left: -28px;
+  transition: background var(--t), transform var(--t);
+}
+
+.video-js .vjs-big-play-button .vjs-icon-placeholder::before {
+  font-size: 28px;
+  line-height: 56px;
+}
+
+.video-js:hover .vjs-big-play-button {
+  background: var(--accent-hover);
+  transform: scale(1.05);
+}
+
+.video-js .vjs-control-bar {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  height: 44px;
+}
+
+.video-js .vjs-control {
+  width: 44px;
+}
+
+.video-js .vjs-play-progress,
+.video-js .vjs-volume-level {
+  background: var(--accent);
+}
+
+.video-js .vjs-play-progress::before {
+  color: var(--accent);
+}
+
+.video-js .vjs-slider {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.video-js .vjs-load-progress,
+.video-js .vjs-load-progress div {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.video-js .vjs-time-control {
+  font-variant-numeric: tabular-nums;
+}
